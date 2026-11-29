@@ -22,7 +22,7 @@ router.post('/webhook/:roomCode', async (req, res) => {
     if (!room) return res.status(404).json({ success: false, message: 'Room not found' });
 
     const {
-      name, email, phone, club, role,
+      name, gsDivision, phone, club, role,
       battingStyle, bowlingStyle, photo,
       autoApprove, // if true, skip approval and add directly
       ...rest
@@ -30,11 +30,11 @@ router.post('/webhook/:roomCode', async (req, res) => {
 
     if (!name?.trim()) return res.status(400).json({ success: false, message: 'Name is required' });
 
-    // Check for duplicate submission (same name + email + room)
+    // Check for duplicate submission (same name + gsDivision + room)
     const existing = await PlayerRequest.findOne({
       room: room._id,
       name: name.trim(),
-      ...(email ? { email: email.trim().toLowerCase() } : {}),
+      ...(gsDivision ? { gsDivision: gsDivision.trim() } : {}),
       status: { $in: ['pending', 'approved'] },
     });
     if (existing) {
@@ -44,7 +44,7 @@ router.post('/webhook/:roomCode', async (req, res) => {
     const request = await PlayerRequest.create({
       room: room._id,
       name: name.trim(),
-      email: email?.trim().toLowerCase() || '',
+      gsDivision: gsDivision?.trim() || '',
       phone: phone?.trim() || '',
       club:  club?.trim()  || '',
       role:  role?.trim()  || '',
@@ -60,7 +60,7 @@ router.post('/webhook/:roomCode', async (req, res) => {
     // If auto-approved, create the Player record immediately
     if (request.status === 'approved') {
       const player = await Player.create({
-        name: request.name, email: request.email,
+        name: request.name, gsDivision: request.gsDivision,
         club: request.club, role: request.role,
         battingStyle: request.battingStyle, bowlingStyle: request.bowlingStyle,
         photo: request.photo, basePrice: room.rules?.basePrice || 0.5,
@@ -119,6 +119,7 @@ router.post('/:id/approve', protect, async (req, res) => {
     // Create the actual Player in the auction
     const player = await Player.create({
       name:         request.name,
+      gsDivision:   request.gsDivision || '',
       phone:        request.phone || '',
       club:         request.club,
       role:         request.role,
@@ -183,14 +184,19 @@ router.post('/register/:roomCode', async (req, res) => {
   try {
     const room = await Room.findOne({ code: req.params.roomCode.toUpperCase() });
     if (!room) return res.status(404).json({ success: false, message: 'Auction room not found. Check your link.' });
+    if (room.status === 'completed') {
+      return res.status(400).json({ success: false, message: 'This auction has already concluded. Registrations are closed.' });
+    }
 
-    const { name, email, phone, club, role, battingStyle, bowlingStyle, photo } = req.body;
+    const { name, gsDivision, phone, club, role, battingStyle, bowlingStyle, photo } = req.body;
     if (!name?.trim()) return res.status(400).json({ success: false, message: 'Full name is required' });
+    if (!gsDivision?.trim()) return res.status(400).json({ success: false, message: 'GS Division is required' });
 
     // Duplicate check — same name + room still pending or approved
+    const safeName = name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const existing = await PlayerRequest.findOne({
       room: room._id,
-      name: { $regex: new RegExp('^' + name.trim() + '$', 'i') },
+      name: { $regex: new RegExp('^' + safeName + '$', 'i') },
       status: { $in: ['pending', 'approved'] },
     });
     if (existing) {
@@ -200,7 +206,7 @@ router.post('/register/:roomCode', async (req, res) => {
     const request = await PlayerRequest.create({
       room:         room._id,
       name:         name.trim(),
-      email:        email?.trim().toLowerCase() || '',
+      gsDivision:   gsDivision.trim(),
       phone:        phone?.trim() || '',
       club:         club?.trim()  || '',
       role:         role?.trim()  || '',

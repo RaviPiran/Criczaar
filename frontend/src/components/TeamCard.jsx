@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import { useAuction } from '../context/AuctionContext';
 import { downloadTeamCard } from '../utils/teamPoster';
 
 export default function TeamCard({ team, basePrice = 100, onSelect }) {
+  const { state } = useAuction();
   const [expanded, setExpanded] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const spent       = team.budget - team.budgetLeft;
@@ -40,7 +42,7 @@ export default function TeamCard({ team, basePrice = 100, onSelect }) {
               e.stopPropagation();
               if (downloading) return;
               setDownloading(true);
-              try { await downloadTeamCard(team); toast.success('Card downloaded!'); }
+              try { await downloadTeamCard(team, state.room); toast.success('Card downloaded!'); }
               catch { toast.error('Could not generate card'); }
               setDownloading(false);
             }}

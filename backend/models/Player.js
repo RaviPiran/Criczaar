@@ -3,7 +3,13 @@ const mongoose = require('mongoose');
 const playerSchema = new mongoose.Schema({
   name: { type: String, required: [true, 'Player name is required'], trim: true },
   phone: { type: String, default: '', trim: true },
+  gsDivision: { type: String, default: '', trim: true },
   club: { type: String, default: '', trim: true },
+  role: {
+    type: String,
+    enum: ['Batsman', 'Bowler', 'All-rounder', 'Wicket-keeper', 'All-Rounder', 'Wicket-Keeper', ''],
+    default: '',
+  },
   battingStyle: {
     type: String,
     enum: ['Right-hand Bat', 'Left-hand Bat', ''],

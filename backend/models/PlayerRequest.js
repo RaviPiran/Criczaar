@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const playerRequestSchema = new mongoose.Schema({
   room:         { type: mongoose.Schema.Types.ObjectId, ref: 'Room', required: true },
   name:         { type: String, required: true, trim: true },
-  email:        { type: String, default: '', trim: true },
+  gsDivision:   { type: String, default: '', trim: true },
   phone:        { type: String, default: '', trim: true },
   club:         { type: String, default: '', trim: true },
   role:         { type: String, default: '', trim: true },

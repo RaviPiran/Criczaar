@@ -34,7 +34,7 @@ function TeamBidLink({ team, roomCode }) {
 }
 
 // Popup shown when a team card is clicked — squad as full player cards.
-function TeamDetailModal({ team, onClose }) {
+function TeamDetailModal({ team, onClose, room }) {
   if (!team) return null;
   const spent = team.budget - team.budgetLeft;
   const pct   = Math.round((spent/team.budget)*100);
@@ -62,7 +62,7 @@ function TeamDetailModal({ team, onClose }) {
             </div>
           </div>
           <button
-            onClick={()=>downloadTeamCard(team).then(()=>toast.success('Card downloaded!')).catch(()=>toast.error('Could not generate card'))}
+            onClick={()=>downloadTeamCard(team, room).then(()=>toast.success('Card downloaded!')).catch(()=>toast.error('Could not generate card'))}
             className="btn-ghost px-3 py-2 text-xs flex-shrink-0">📥 Download Card</button>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-700 text-2xl leading-none flex-shrink-0 px-2">✕</button>
         </div>
@@ -237,7 +237,7 @@ export default function Teams() {
           </div>
         )}
       </div>
-      <TeamDetailModal team={selectedTeam} onClose={()=>setSelectedTeam(null)}/>
+      <TeamDetailModal team={selectedTeam} room={room} onClose={()=>setSelectedTeam(null)}/>
     </CricBg>
   );
 }
