@@ -6,7 +6,8 @@ const userSchema = new mongoose.Schema({
   email:    { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true, minlength: 6 },
   avatar:   { type: String, default: '' },
-  role:     { type: String, enum: ['admin','auctioneer','viewer'], default: 'auctioneer' },
+  role:      { type: String, enum: ['admin','auctioneer','viewer'], default: 'auctioneer' },
+  suspended: { type: Boolean, default: false },
 }, { timestamps: true });
 
 userSchema.pre('save', async function(next) {
