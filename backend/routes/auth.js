@@ -35,6 +35,8 @@ router.post('/login', async (req, res) => {
     const user = await User.findOne({ email }).select('+password');
     if (!user || !(await user.matchPassword(password)))
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    if (user.suspended)
+      return res.status(403).json({ success: false, message: 'Account is suspended. Contact an administrator.' });
     const token = signToken(user._id);
     res.json({
       success: true,
@@ -56,6 +58,7 @@ router.get('/me', async (req, res) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user    = await User.findById(decoded.id);
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    if (user.suspended) return res.status(403).json({ success: false, message: 'Account is suspended' });
     res.json({ success: true, user: { _id: user._id, name: user.name, email: user.email, role: user.role, avatar: user.avatar } });
   } catch (err) {
     res.status(401).json({ success: false, message: 'Invalid token' });
